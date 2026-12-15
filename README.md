@@ -15,9 +15,9 @@
 
 Из закрытого репозитория выполните `git clone "$REPO_URL" feature-flags`, где REPO_URL — адрес согласованного репозитория, затем `cd feature-flags`. При работе из распакованного архива эти два шага пропускаются. Для первого запуска setup требуется доступ к PyPI. После установки для сборки и демонстрации внешние сервисы не нужны.
 
-Проверенная версия Python — 3.11. Нужны Git, Make, Go ≥ 1.22, компилятор C и cgo для `-race`. Для печати нужны LibreOffice Writer в PATH, rsvg-convert и шрифты с кириллицей. Для браузерной проверки нужен Google Chrome или Chromium из Playwright.
+Проверенная версия Python — 3.11. Нужны Git, Make, Go ≥ 1.22, компилятор C и cgo для `-race`. Для печати нужны LibreOffice Writer, rsvg-convert и шрифты с кириллицей. Для браузерной проверки нужен Google Chrome или Chromium из Playwright.
 
-- macOS. Установите средства разработки командой `xcode-select --install`, если они отсутствуют. Через Homebrew установите `brew install python@3.11 go librsvg` и `brew install --cask libreoffice google-chrome`. При необходимости добавьте в PATH каталог `/Applications/LibreOffice.app/Contents/MacOS`.
+- macOS. Установите средства разработки командой `xcode-select --install`, если они отсутствуют. Через Homebrew установите `brew install python@3.11 go librsvg`. Если LibreOffice или Chrome отсутствуют, установите нужное приложение через `brew install --cask libreoffice` или `brew install --cask google-chrome`.
 - Debian и Ubuntu. Нужны пакеты `git make build-essential python3 python3-venv golang-go libreoffice-writer librsvg2-bin fonts-liberation`. Проверьте версии командой `go version` и `python3 --version`. Если Go из дистрибутива имеет версию ниже 1.22, установите [актуальный Go](https://go.dev/doc/install). Если Chrome не установлен, после setup выполните `.venv/bin/python -m playwright install --with-deps chromium` и используйте `BROWSER=chromium make release`.
 
 ```sh
@@ -65,5 +65,5 @@ make release
 - Сообщение о недоступном модуле Go обычно указывает на неверный каталог. Запускайте программу из examples или используйте make demo из корня. Проверьте наличие testdata/v7.json и testdata/v8.json.
 - При отказе `-race` проверьте `go env CGO_ENABLED GOOS GOARCH` и `cc --version`. Для проверки требуется CGO_ENABLED=1 и поддерживаемая платформа.
 - При ошибке занятости порта остановите прежний сервер либо укажите 8001 в команде http.server. При пустых результатах поиска убедитесь, что адрес начинается с http и распакован каталог search.
-- При ошибке экспорта проверьте `soffice --version` и `rsvg-convert --version`. Если оглавление разошлось с текстом, сначала проверьте установленные шрифты и разрывы разделов, затем повторите make print.
+- При ошибке экспорта запустите `.venv/bin/python scripts/tools_check.py` и `rsvg-convert --version`. Печать и выпуск ищут `soffice` или `libreoffice` в PATH. На macOS дополнительно проверяются `/Applications`, `~/Applications` и локальная поставка LibreOffice в среде Codex. Чтобы явно выбрать конвертер, выполните `make release SOFFICE="/Applications/LibreOffice.app/Contents/MacOS/soffice"`. Указанный путь имеет приоритет и для `make print`. Если оглавление разошлось с текстом, сначала проверьте установленные шрифты и разрывы разделов, затем повторите make print.
 - При расхождении SHA-256 повторите распаковку в пустой каталог. Если ошибка сохранилась, запросите исходный архив через тот же доверенный канал.

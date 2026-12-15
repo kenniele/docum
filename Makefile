@@ -18,6 +18,7 @@ demo:
 	@cd examples && go run ./cmd/demo
 
 test:
+	$(PY) -m unittest discover -s scripts -p 'test_*.py'
 	cd examples && go vet ./... && go test -count=1 ./... && go test -race -count=1 ./...
 	@test -z "$$(cd examples && gofmt -l .)" || { echo "Проверьте gofmt в examples"; exit 1; }
 

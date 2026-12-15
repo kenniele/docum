@@ -2,7 +2,6 @@
 from copy import deepcopy
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 
@@ -16,7 +15,7 @@ from docx.shared import Mm, Pt
 from markdown import markdown
 from pypdf import PdfReader
 
-from common import AUTHORS, DOCS, PRINT, ROOT, VERSION, code, expand
+from common import AUTHORS, DOCS, PRINT, ROOT, VERSION, code, expand, require_office
 
 WIDTHS = {
     "tz": [[46,126], [15,55,102], [51,35,86], [34,90,48], [25,74,73]],
@@ -228,9 +227,8 @@ def inspect(key, headings):
 
 def main():
     PRINT.mkdir(parents=True, exist_ok=True)
-    program = shutil.which("soffice") or shutil.which("libreoffice")
-    if not program:
-        raise SystemExit("Требуется LibreOffice. См. README.md")
+    program = require_office()
+    print(f"LibreOffice — {program}", flush=True)
     with tempfile.TemporaryDirectory() as work:
         tmp = Path(work)
         info = {}

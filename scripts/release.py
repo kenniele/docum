@@ -14,7 +14,7 @@ from pypdf import PdfReader
 
 from browser import check as browser
 from check import require, verify
-from common import DIST, DOCS, PRINT, ROOT, SITE, VERSION, digest, git, revision, sources
+from common import DIST, DOCS, PRINT, ROOT, SITE, VERSION, digest, git, require_office, revision, sources
 
 
 def output(*args):
@@ -44,7 +44,7 @@ def validate(archive, target):
 
 def report(meta, links, chrome, count, cases):
     uname = platform.mac_ver()[0] or platform.release()
-    program = shutil.which("soffice") or shutil.which("libreoffice")
+    program = require_office()
     docs = []
     for key, (title, _, _) in DOCS.items():
         sheets = len(PdfReader(PRINT / f"{key}.pdf").pages) - 1

@@ -3,9 +3,14 @@ from shutil import which
 import platform
 import sys
 
+from common import find_office
+
 print(platform.system(), platform.machine(), "Python", platform.python_version())
 missing = [x for x in ("git","go","gofmt","cc","rsvg-convert") if not which(x)]
-if not (which("soffice") or which("libreoffice")):
+office = find_office()
+if office:
+    print(f"LibreOffice — {office}")
+else:
     missing.append("LibreOffice")
 if missing:
     print("Отсутствуют", ", ".join(missing))

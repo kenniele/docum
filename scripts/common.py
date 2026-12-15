@@ -3,13 +3,16 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 SITE = DIST / "site"
 PRINT = DIST / "print"
 VERSION = (ROOT / "VERSION").read_text().strip()
+MAC_APPLICATIONS = Path("/Applications")
 AUTHORS = ["К. А. Поздоровкин", "Н. В. Волков", "Н. Е. Боков"]
 ROLES = ["автор требований", "архитектор", "разработчик примера"]
 DOCS = {
@@ -24,6 +27,40 @@ INCLUDES = {
     "v8": ("json", "testdata/v8.json"),
     "output": ("text", "testdata/demo.txt"),
 }
+
+
+def find_office():
+    override = os.environ.get("SOFFICE")
+    if override:
+        path = shutil.which(os.path.expanduser(override))
+        if not path:
+            raise SystemExit(f"SOFFICE указывает на недоступный исполняемый файл: {override}")
+        return path
+
+    program = shutil.which("soffice") or shutil.which("libreoffice")
+    if program or sys.platform != "darwin":
+        return program
+
+    home = Path.home()
+    app = "LibreOffice.app/Contents/MacOS/soffice"
+    for candidate in (
+        MAC_APPLICATIONS / app,
+        home / "Applications" / app,
+        home / ".cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override/soffice",
+    ):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def require_office():
+    program = find_office()
+    if not program:
+        raise SystemExit(
+            "Не найден LibreOffice Writer. Установите его (macOS — brew install --cask libreoffice, "
+            "Debian/Ubuntu — apt install libreoffice-writer) или задайте SOFFICE=/путь/к/soffice."
+        )
+    return program
 
 
 def expand(s):
