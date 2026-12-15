@@ -1,0 +1,5 @@
+до загрузки  false/default/0
+0 с          true/snapshot/7
+59 с         true/snapshot/7
+60 с         false/default/0
+61 с         false/snapshot/8

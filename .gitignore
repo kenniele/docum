@@ -1,0 +1,8 @@
+/FeatureFlags_*
+/dist/
+/.venv/
+/site/
+__pycache__/
+*.pyc
+.DS_Store
+.env*
