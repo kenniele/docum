@@ -59,16 +59,16 @@ def report(meta, links, chrome, count, cases):
 
 ## Среда и проверки
 
-{platform.system()} {uname}, {platform.machine()}. {output('go','version')}. Python {platform.python_version()}, MkDocs {version('mkdocs')}, Material {version('mkdocs-material')}, python-docx {version('python-docx')}. {output(program,'--version').splitlines()[0]}. {output('rsvg-convert','--version')}. Браузер Chromium {chrome}.
+{'macOS' if platform.system() == 'Darwin' else platform.system()} {uname}, {platform.machine()}. {output('go','version')}. Python {platform.python_version()}, MkDocs {version('mkdocs')}, Material {version('mkdocs-material')}, python-docx {version('python-docx')}. {' '.join(output(program,'--version').split()[:2])}. {output('rsvg-convert','--version').splitlines()[0]}. Браузер Chromium {chrome}.
 
 Команда `make release` выполнила следующие проверки.
 
 - `make check`. Пройдены `go vet ./...`, `go test -count=1 ./...` и `go test -race -count=1 ./...` в [модуле примера](../examples/go.mod). Выполнен также прогон с выводом имён тестов и детектором гонок. Детектор не сообщил о гонках.
 - `go run ./cmd/demo` из examples. Пять строк совпадают побайтно с [эталоном](../examples/testdata/demo.txt). Тот же вывод и полный исходник проверены в [руководстве](site/espd/rp/index.html). При сравнении кода учитывается раскрытие табуляции.
-- `mkdocs build --strict --clean --site-dir dist/site`. На 8 страницах проверено {links} локальных ссылок и ресурсов, включая якоря. [Матрица](site/traceability/index.html) связывает 12 требований и 9 сценариев.
+- `mkdocs build --strict --clean --site-dir dist/site`. На восьми страницах проверены внутренние ссылки, якоря и ресурсы. Число проверок — {links}. [Матрица](site/traceability/index.html) связывает 12 требований и 9 сценариев.
 - `make public`. Отдельная сборка с ролями прошла проверку страниц, поискового индекса и отсутствия фамилий участников и преподавателя. В архив входит именная редакция.
-- `make print`. Сформированы четыре пары DOCX и PDF. Размер A4, номера листов, объём на титуле и стабильность разбивки по разделам проверены после экспорта. Содержание рассчитано по закладкам PDF.
-- Архив извлечён во временный каталог. Проверены SHA-256 для {count} файлов и состав дерева. Сайт распакованной копии открыт по HTTP под префиксом на 1440 × 960 и 390 × 844. Проверены запрос «снимок», переход на R02, три схемы с возвратом и три положения переключателя. Внешние запросы блокировались, попыток загрузить внешние ресурсы не обнаружено.
+- `make print`. Сформированы четыре пары DOCX и PDF. Размер A4, номера листов, объём на титуле и стабильность разбивки по разделам проверены после экспорта. Страницы в оглавлениях сверены с закладками PDF. Для печати используйте PDF. При открытии DOCX в другом редакторе замена шрифтов может повлиять на разбивку.
+- Архив извлечён во временный каталог. Сверены состав дерева и суммы SHA-256. Число файлов с проверенной суммой — {count}. Сайт распакованной копии открыт по HTTP под префиксом на 1440 × 960 и 390 × 844. Проверены запрос «снимок», переход на R02, три схемы с возвратом и три положения переключателя. Внешние запросы блокировались, попыток загрузить внешние ресурсы не обнаружено.
 
 ## Результаты модели
 
@@ -156,7 +156,7 @@ def main():
         archive.replace(DIST/"submission.zip")
     sha = digest(DIST/"submission.zip")
     (DIST/"submission.zip.sha256").write_text(f"{sha}  submission.zip\n")
-    print(f"Готово: dist/submission.zip, проверено {total} файлов, SHA-256 {sha}")
+    print(f"Готово: dist/submission.zip, файлов проверено — {total}, SHA-256 {sha}")
 
 
 if __name__ == "__main__":

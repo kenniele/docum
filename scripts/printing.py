@@ -209,7 +209,7 @@ def render(key, tmp, count=0, pages=None):
     return headings
 
 
-def inspect(key, headings, verbose=False):
+def inspect(key, headings):
     reader = PdfReader(PRINT / (key + ".pdf"))
     pages = reader.pages
     def flatten(items):
@@ -220,10 +220,6 @@ def inspect(key, headings, verbose=False):
                 yield item
 
     outline = list(flatten(reader.outline))
-    if verbose:
-        for i, pg in enumerate(pages):
-            s = pg.extract_text()
-            print(key, i, len(s), repr(s[:48]), repr(s[-40:]))
     if len(headings) != len(outline):
         raise ValueError((key, len(headings), [i.title for i in outline]))
     numbers = {h["id"]: reader.get_destination_page_number(o) for h, o in zip(headings, outline)}
@@ -245,7 +241,7 @@ def main():
             subprocess.run([program, "-env:UserInstallation=" + (tmp / "profile").as_uri(),
                             "--headless", "--convert-to", "pdf", "--outdir", PRINT,
                             *(PRINT / f"{k}.docx" for k in DOCS)], check=True, timeout=100)
-            current = {k: inspect(k, headings[k], step == 0) for k in DOCS}
+            current = {k: inspect(k, headings[k]) for k in DOCS}
             if info == current:
                 break
             info = current
@@ -261,7 +257,13 @@ def main():
                     raise ValueError(f"{key} на титуле указан неверный объём")
                 if i >= 2 and (not re.match(rf"^{i}\b", s) or len(s)<80 or "\ufffd" in s):
                     raise ValueError(f"{key} проверить лист {i}: {s[:65]}")
-            print(f"{key}: {count} листов + ЛУ, разделы {numbers}")
+            if key != "tz":
+                toc_page = reader.pages[2]
+                printed = [int(x) for x in re.findall(r"\.{3,}\s*(\d+)", toc_page.extract_text())]
+                expected = [n for section, n in numbers.items() if section != "abstract"]
+                if printed != expected or len(toc_page.get("/Annots", [])) < len(expected):
+                    raise ValueError(f"{key} проверить оглавление: {printed} и {expected}")
+            print(f"{key}: {count} листов + ЛУ, проверено разделов — {len(numbers)}")
 
 
 if __name__ == "__main__":
