@@ -1,0 +1,47 @@
+site_name: Функциональные флаги
+site_description: Документация микросервисов и пример локального чтения флагов на Go
+site_dir: dist/site
+theme:
+  name: material
+  language: ru
+  font: false
+  icon:
+    logo: material/toggle-switch
+  features:
+    - navigation.tabs
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+plugins:
+  - search:
+      lang: [ru, en]
+hooks:
+  - scripts/hooks.py
+nav:
+  - Обзор: index.md
+  - Документы:
+      - Техническое задание: espd/tz.md
+      - Пояснительная записка: espd/pz.md
+      - Описание программы: espd/op.md
+      - Руководство программиста: espd/rp.md
+  - Демонстрация: demo.md
+  - Матрица требований: traceability.md
+  - Словарь: glossary.md
+extra:
+  generator: false
+extra_css: [assets/site.css]
+extra_javascript: [assets/interactive.js]
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      use_pygments: false
+  - toc:
+      toc_depth: 2-3
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
+    absolute_links: relative_to_docs

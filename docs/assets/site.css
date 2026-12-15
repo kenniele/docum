@@ -1,0 +1,69 @@
+html { --md-text-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --md-code-font: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+:root, body {
+  --md-primary-fg-color:#fff; --md-primary-bg-color:#161719;
+  --md-accent-fg-color:#002FA7; --md-typeset-a-color:#002FA7;
+  --md-default-fg-color--light:#27282a; --md-code-bg-color:#f7f7f8;
+  --line:1px solid #d5d7dd; --blue:#002FA7;
+}
+.md-header, .md-tabs { box-shadow:none; border-bottom:var(--line); }
+.md-header .md-logo, .md-tabs__item--active, .md-header .md-logo:hover { color:var(--blue) }
+.md-tabs__link {font-size:.77rem; opacity:1}
+.md-tabs__item--active {border-bottom:3px solid}
+.md-typeset h1, .md-typeset h2 {font-weight:650; letter-spacing:-.03em; color:#15171a; line-height:1.13}
+.md-typeset h3 {font-weight:600; letter-spacing:-.02em}
+.md-typeset h1 {margin-bottom:.55em}
+.md-typeset h2 {border-top:var(--line); padding-top:1rem}
+.md-typeset a:hover {text-decoration:underline}
+.md-typeset .toc {font-size:.75rem; border-left:2px solid var(--blue); padding-left:.4rem}
+.md-typeset .toc li {margin-bottom:.12em}
+.md-typeset table:not([class]) th {background:#f7f7f8}
+.md-typeset :is(tr,p):has(span:target) {background:#ebf0fc}
+.md-typeset [id] {scroll-margin-top:4.5rem}
+.md-typeset pre code {font-family:Menlo,Consolas,monospace; tab-size:4}
+.md-typeset code {font-variant-numeric:tabular-nums; color:#15171a}
+.md-footer, .md-footer-meta {background:#f7f7f8}
+.md-copyright, .md-copyright__highlight {color:#31343a; font-size:.72rem}
+.md-nav__link:is(:focus,:hover,.md-nav__link--active) {color:var(--blue)}
+.md-search__form {background:#f7f7f8; border:var(--line)}
+.md-search__input::placeholder,.md-search__icon {color:#464950}
+.md-content__inner:has(.timeline) {max-width:54rem; margin-inline:auto; padding-inline:1rem}
+.md-typeset:has(.timeline) h1 {font-size:clamp(2rem,4.4vw,3.8rem); margin:.28em 0; letter-spacing:-.046em}
+.md-typeset:has(.timeline) h1+p {font-size:1.05rem; max-width:32rem; line-height:1.4; margin:.6em 0 1.6em}
+.timeline {display:grid; grid-template-columns:1.15fr 1fr; border-block:var(--line)}
+.time-controls {display:grid; grid-template-columns: repeat(3,1fr)}
+.time-controls button {font-size:clamp(1.3rem,3.7vw,2.7rem); font-weight:600; letter-spacing:-.05em; text-align:left; padding:.7rem; cursor:pointer; font-variant-numeric:tabular-nums}
+.time-controls button+button {border-left:var(--line)}
+.time-controls button:hover {background:#f7f7f8}
+.time-controls button[aria-pressed=true] {background:var(--blue);color:white}
+.time-controls button:focus-visible {outline:3px double currentColor; outline-offset:-6px}
+.decision {border-left:var(--line); padding:1.25rem 1.5rem}
+.decision strong {display:block; font-size:1.2rem; letter-spacing:-.035em}
+.decision code {background:transparent; color:var(--blue); padding:0; font-size:.84rem}
+.decision p {margin:.3rem 0 0; line-height:1.4; min-height:2.8em}
+.md-typeset:has(.timeline) h2 {margin-top:1.5rem; border:0; padding:0}
+.directory p {margin:0; border-top:var(--line)}
+.directory a {display:grid; grid-template-columns:3rem 1fr 1.1fr; align-items:baseline; gap:.3rem; padding:.85rem 0; font-size:.82rem}
+.directory strong {font-size:1rem; letter-spacing:-.022em; color:#15171a}
+.directory a:hover {text-decoration:none; background:#f7f7f8}
+.diagram {display:block; cursor:zoom-in; width:100%}
+.diagram img {display:block; width:100%}
+dialog {width:min(95vw,1200px); max-height:94vh; border:var(--line); padding:1rem}
+dialog::backdrop {background:#12131499}
+dialog button {display:block; cursor:pointer; font-size:1rem; color:var(--blue); padding:.3rem 0 .8rem}
+dialog .zoom {overflow:auto; max-height:76vh}
+dialog img {width:100%; min-width:850px; display:block}
+@media (max-width:55em) {
+  .timeline {grid-template-columns:1fr}
+  .time-controls button {font-size:1.8rem; padding:1rem .55rem}
+  .decision {border-left:0; border-top:var(--line); padding:1rem 0}
+  .directory a {grid-template-columns:1.6rem 1fr}
+  .directory a span {grid-column:2}
+  .md-typeset:has(.timeline) h1 {font-size:clamp(1.5rem,8.2vw,2.9rem)}
+  .md-typeset:has(.timeline) h1+p {font-size:.9rem}
+  .md-typeset h1 {overflow-wrap:anywhere}
+  .md-nav--primary .md-nav__title[for=__drawer] {color:#15171a}
+}
+@media(max-width:40em){.md-header__title {font-size:.77rem; margin-left:.25rem}}
+.md-header__topic, .md-header__title { transition:none !important }
+.md-search-result__article pre code {white-space:pre-wrap; overflow-wrap:anywhere}
