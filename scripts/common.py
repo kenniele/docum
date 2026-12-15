@@ -10,7 +10,7 @@ DIST = ROOT / "dist"
 SITE = DIST / "site"
 PRINT = DIST / "print"
 VERSION = (ROOT / "VERSION").read_text().strip()
-AUTHORS = ["К. А. Поздоровкин", "Волков", "Боков"]
+AUTHORS = ["К. А. Поздоровкин", "Н. В. Волков", "Н. Е. Боков"]
 ROLES = ["автор требований", "архитектор", "разработчик примера"]
 DOCS = {
     "tz": ("Техническое задание", "ТЗ", [0]),
