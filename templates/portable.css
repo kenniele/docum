@@ -1,0 +1,130 @@
+* {box-sizing:border-box}
+body {font:17px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif; margin:0; color:#161719; background:white}
+a {color:var(--blue); text-decoration:none}
+a:hover {text-decoration:underline}
+h1,h2,h3,p {margin:0 0 .8em}
+h1,h2,h3 {line-height:1.13}
+h1 {font-size:clamp(2rem,4vw,3.8rem); letter-spacing:-.05em; margin-bottom:.3em}
+h2 {font-size:1.4rem; letter-spacing:-.035em}
+pre,code,textarea {font: .97rem/1.5 Consolas, Menlo, monospace}
+pre {overflow:auto; background:#f7f7f8; padding:1rem; tab-size:4}
+select,button {border:1px solid var(--blue); padding:.58rem .85rem; background:white; color:var(--blue); font:600 1rem/1.28 "Helvetica Neue",Helvetica,Arial,sans-serif; cursor:pointer; max-width:100%}
+button.primary,button:hover {color:white; background:var(--blue)}
+button.primary:hover {background:#17181b}
+button:disabled {opacity:.55}
+:focus-visible {outline:3px solid #161719; outline-offset:3px}
+header {border-bottom:var(--line); background:white; position:sticky; top:0; z-index:2}
+.bar,main,footer {width:min(92%,1200px); margin:auto}
+.bar,nav,.brand,.intro,.titlebar,.actions,footer {display:flex; align-items:center; gap:1rem; justify-content:space-between}
+.brand {color:#161719; font-weight:700; font-size:1.16rem; gap:.6rem; letter-spacing:-.04em}
+nav {gap:1.4rem; font-size:1rem}
+nav a {color:inherit; border-bottom:3px solid transparent; padding:1rem 0}
+nav a[aria-current] {border-color:var(--blue); color:var(--blue)}
+section {padding:max(1.3rem,3vh) 0}
+section[hidden] {display:none}
+.intro {padding-bottom:1.5rem}
+.intro p:last-child {margin:0}
+.overline,label,.titlebar a,.titlebar span,#execution,footer,#source p,.evidence p,#diff {font-size:.94rem; color:#494c52}
+.titlebar a {color:var(--blue)}
+.figure {font-size:clamp(3.2rem,8vw,6.8rem); color:var(--blue); line-height:1; font-weight:700; letter-spacing:-.035em; white-space:nowrap; font-variant-numeric:tabular-nums}
+.workshop,.evidence {display:grid; grid-template-columns:55% 45%; border-top:var(--line)}
+.edit,.run,.evidence {padding:1.2rem 0}
+.edit {padding-right:2rem; border-right:var(--line)}
+.run {padding-left:2rem}
+.titlebar {min-height:44px; margin-bottom:.55rem; flex-wrap:wrap}
+.titlebar h2 {margin:0}
+label {display:block}
+textarea {display:block; width:100%; padding:.75rem; min-height:9.1rem; border:1px solid #9fa4ac; margin:.6rem 0 .95rem; resize:vertical; color:inherit; background:#f7f7f8}
+.actions {flex-wrap:wrap; gap:.5rem; justify-content:flex-start}
+.feedback {border-left:4px solid var(--blue); padding:0 .9rem; margin-top:1.25rem}
+.feedback strong {display:block; color:var(--blue); font-size:1.2rem}
+.feedback span {font-size:1rem}
+[data-state=fail] .feedback {border-color:#17181b; background:#f7f7f8}
+[data-state=fail] .feedback strong {color:#17181b}
+#result {font-size:clamp(.94rem,1.42vw,1.28rem); margin:.6rem 0 .9rem; color:var(--blue); font-weight:bold; padding:.75rem 1rem}
+#execution {margin:0}
+.explain {font-size:1.04rem; max-width:48ch}
+.evidence {grid-template-columns:42% 58%; border-bottom:var(--line)}
+.evidence p {max-width:90%; margin:0}
+.links {display:grid; grid-template-columns:1fr 1fr; gap:.5rem 1.4rem}
+.links a {display:flex; gap:.4rem; justify-content:space-between; padding-bottom:.4rem; border-bottom:var(--line)}
+.view {margin:1.4rem 0}
+table {border-collapse:collapse; width:100%; font-size:1rem}
+th,td {text-align:left; vertical-align:top; border:var(--line); padding:.66rem .8rem}
+th {background:#f7f7f8}
+.scroll {overflow:auto; margin:1rem 0; max-width:100%}
+#preview td:nth-child(2) {min-width:12rem}
+.reading,#guide,#docs,#source {max-width:980px; margin:auto}
+.reading h1 {font-size:clamp(2rem,4vw,3.2rem)}
+.reading h2,.reading h3 {margin-top:1.6em}
+.reading .toc {font-size:1rem}
+.reading .toc ul {padding-left:1.25rem; list-style:none}
+.reading ul li {margin-bottom:.35rem}
+.reading :target,.reading .focus {background:#f7f7f8; box-shadow:inset 4px 0 var(--blue)}
+.reading h2:target,.reading h3:target,.reading p.focus {padding:.6rem .8rem}
+.reading .diagram {background:white; border:0}
+.reading .diagram img {max-height:66vh; object-fit:contain}
+.time-controls button {border:0; color:var(--blue); background:white}
+.doclink {border-top:var(--line); display:grid; grid-template-columns:1.65fr 1.2fr .55fr auto; align-items:center; padding:1rem 0; gap:1rem; font-size:.94rem}
+.doclink a {font-size:1.28rem; font-weight:bold}
+#guide li {margin-bottom:1rem}
+#guide h2 {margin:1.6rem 0 .6rem}
+#source select {margin:.6rem 0}
+#listing {white-space:pre-wrap; overflow-wrap:anywhere}
+footer {padding:1.2rem 0; border-top:var(--line)}
+@media screen and (max-width:1110px) {
+  .bar {flex-wrap:wrap; gap:0}
+  .brand {padding:.65rem 0}
+  nav {gap:1rem}
+  nav a {padding:.6rem 0}
+  .edit {padding-right:1rem}
+  .run {padding-left:1rem}
+  .actions button {padding:.5rem; font-size:.93rem}
+}
+@media screen and (max-width:920px) {
+  .bar {display:block}
+  nav {flex-wrap:wrap; justify-content:flex-start; row-gap:0; font-size:.94rem}
+  nav a {padding:.3rem 0}
+  .workshop,.evidence {display:block}
+  .edit,.run {padding:1rem 0; border-right:none}
+  .run {border-top:var(--line)}
+  .links {margin-top:1rem}
+  .doclink {grid-template-columns:1fr auto}
+  .doclink a {grid-column:1/-1}
+  .doclink span+span {display:none}
+  body {font-size:1rem}
+  td,th {min-width:7rem}
+  .reading [id] {scroll-margin-top:9rem}
+}
+@media screen and (max-width:580px) {
+  .figure {display:none}
+  .links {grid-template-columns:1fr}
+  .titlebar {gap:.6rem}
+  textarea {min-height:12.5rem}
+  #result {font-size:.9rem; padding:.75rem .4rem}
+  .actions button {font-size:.85rem}
+  .bar,main,footer {width:93%}
+  h2 {font-size:1.23rem}
+  .reading {overflow-wrap:anywhere}
+  .view thead {display:none}
+  .view table,.view tbody,#preview,#preview td {display:block; width:100%; min-width:0; overflow-wrap:anywhere}
+  .view #preview td+td {border-top:none}
+  .doclink {gap:.5rem; font-size:.81rem}
+}
+@media print {
+  @page {size:A4 landscape; margin:11mm}
+  header,footer,.view,.actions,#run,.titlebar a,.more {display:none}
+  .edit {padding-right:1.2rem}
+  .run {padding-left:1.2rem}
+  body {font-size:15px}
+  main {width:100%}
+  .workshop,.evidence {display:grid}
+  section {padding:0}
+  .edit,.run,.evidence {padding-block:1rem}
+  .feedback {margin-top:.7rem}
+  .figure {font-size:5rem}
+  .intro {padding-bottom:1rem}
+  .links {font-size:.9rem}
+  h1 {font-size:2.6rem}
+  textarea {resize:none; font-size:15px; height:10rem}
+}

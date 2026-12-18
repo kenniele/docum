@@ -6,7 +6,7 @@ export GOTOOLCHAIN := local
 export GOPROXY := off
 export GOWORK := off
 
-.PHONY: setup demo check test site serve print release public diagrams browser
+.PHONY: setup demo check test site serve print release public diagrams browser portable
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -43,6 +43,10 @@ print: diagrams
 
 browser: site
 	$(PY) scripts/browser.py
+
+portable: site print
+	$(PY) scripts/portable.py
+	$(PY) scripts/portable_check.py
 
 release: check public print
 	$(PY) scripts/release.py

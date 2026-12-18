@@ -64,6 +64,12 @@ def require_office():
 
 
 def expand(s):
+    s = s.replace("{{version}}", VERSION)
+    if "{{t06}}" in s:
+        tests = (ROOT / "examples/flags/client_test.go").read_text()
+        start = tests.index("func TestT06ConfirmationAndRecovery(")
+        end = tests.index("\n}", start) + 2
+        s = s.replace("{{t06}}", "```go\n" + tests[start:end] + "\n```")
     for key, (lang, path) in INCLUDES.items():
         token = "{{" + key + "}}"
         if token in s:
@@ -75,7 +81,11 @@ def expand(s):
 
 
 def code(key):
-    return "RU.ПКТРПО232.00010-01-" + DOCS[key][1]
+    base = "RU.ПКТРПО232.00010-01"
+    if key == "tz":
+        return base + "-ТЗ"
+    kind = {"op": "13", "rp": "33", "pz": "81"}[key]
+    return f"{base} {kind} 01"
 
 
 def git(*args):
@@ -95,7 +105,7 @@ def sources():
             if not p.is_file() or "__pycache__" in p.parts or p.name == ".DS_Store":
                 continue
             if (p.suffix not in {".md", ".go", ".mod", ".json", ".txt", ".css", ".js",
-                                 ".py", ".svg", ".docx"} or p.name.startswith(".")):
+                                 ".py", ".svg", ".docx", ".html"} or p.name.startswith(".")):
                 raise ValueError(f"Неизвестный файл в исходниках: {p}")
             paths.append(rel)
     return sorted(paths)

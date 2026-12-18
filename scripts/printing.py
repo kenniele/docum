@@ -20,7 +20,7 @@ from common import AUTHORS, DOCS, PRINT, ROOT, VERSION, code, expand, require_of
 WIDTHS = {
     "tz": [[46,126], [15,55,102], [51,35,86], [34,90,48], [25,74,73]],
     "op": [[38,40,94], [19,44,109]],
-    "rp": [[34,34,104], [45,62,65]],
+    "rp": [[34,34,104], [45,62,65], [46,53,73]],
     "pz": [[30,48,44,50], [72,46,54]],
 }
 
@@ -73,6 +73,8 @@ def covers(d, key, count):
             approval[13]._p.addprevious(a)
             approval[13]._p.addprevious(deepcopy(approval[12]._p))
     title[6].runs[0].text += f"     Версия {VERSION}"
+    if key != "tz":
+        text(d.sections[-1].header.paragraphs[0], "\n" + code(key), 10)
     d.core_properties.author = ", ".join(AUTHORS[i] for i in authors)
     d.core_properties.title = name
     d.core_properties.subject = code(key)
@@ -91,9 +93,8 @@ def paragraph(d, align=Align.JUSTIFY, before=0, after=5, spacing=1.1, indent=0, 
     return p
 
 
-def table(d, node, widths, small):
-    rows = node.select("tr")
-    t = d.add_table(rows=len(rows), cols=len(widths))
+def grid(d, rows, widths, vertical=65, horizontal=90):
+    t = d.add_table(rows=rows, cols=len(widths))
     t.autofit = False
     t.alignment = 1
     for col, w in zip(t.columns, widths):
@@ -105,8 +106,14 @@ def table(d, node, widths, small):
     pr.append(borders)
     padding = xml("tblCellMar")
     for pos in ("top", "bottom", "left", "right"):
-        padding.append(xml(pos, type="dxa", w=65 if pos in ("top","bottom") else 90))
+        padding.append(xml(pos, type="dxa", w=vertical if pos in ("top","bottom") else horizontal))
     pr.append(padding)
+    return t
+
+
+def table(d, node, widths, small):
+    rows = node.select("tr")
+    t = grid(d, len(rows), widths)
     for i, row in enumerate(rows):
         props = t.rows[i]._tr.get_or_add_trPr()
         props.append(xml("cantSplit"))
@@ -126,8 +133,38 @@ def table(d, node, widths, small):
             text(p, item.get_text(), 10 if small else 11, bold=i == 0)
 
 
+def registration(d):
+    d.add_page_break()
+    widths = [8, 20, 20, 20, 20, 20, 25, 25, 15, 12]
+    t = grid(d, 28, widths, vertical=0, horizontal=30)
+    for i, row in enumerate(t.rows):
+        row.height = Mm([10, 8, 17][i] if i < 3 else 8)
+        for cell, w in zip(row.cells, widths):
+            cell.width = Mm(w)
+
+    def label(i, j, last_i, last_j, value, size=9):
+        cell = t.cell(i, j)
+        if (i, j) != (last_i, last_j):
+            cell = cell.merge(t.cell(last_i, last_j))
+        cell.vertical_alignment = 1
+        p = cell.paragraphs[0]
+        p.alignment = Align.CENTER
+        p.paragraph_format.line_spacing = 1.0
+        text(p, value, size, bold=i == 0)
+
+    label(0, 0, 0, 9, "Лист регистрации изменений", 13)
+    label(1, 0, 2, 0, "Изм.", 8)
+    label(1, 1, 1, 4, "Номера листов (страниц)")
+    for j, value in enumerate(["изменён-\nных", "заменён-\nных", "новых", "аннулиро-\nванных"], 1):
+        label(2, j, 2, j, value)
+    for j, value in enumerate(["Всего листов (страниц) в докум.", "№ документа",
+                               "Входящий № сопроводи-\nтельного докум. и дата", "Подп.", "Дата"], 5):
+        label(1, j, 2, j, value)
+
+
 def toc(d, headings, pages):
     p = paragraph(d, Align.CENTER, before=16, after=12, keep=True)
+    p.paragraph_format.page_break_before = True
     text(p, "СОДЕРЖАНИЕ", 14, True)
     for item in headings:
         if item["id"] == "abstract":
@@ -147,7 +184,7 @@ def render(key, tmp, count=0, pages=None):
     data = expand((ROOT / "docs/espd" / (key + ".md")).read_text())
     soup = BeautifulSoup(markdown(data, extensions=["tables", "fenced_code", "attr_list"]), "html.parser")
     headings = soup.select("h2, h3")
-    need_toc = key in ("op", "pz", "rp")
+    need_toc = True
     pending_break = False
     table_no = 0
     bookmark = 0
@@ -163,15 +200,22 @@ def render(key, tmp, count=0, pages=None):
                 need_toc = False
                 pending_break = True
             main = node.name == "h2"
-            p = paragraph(d, Align.CENTER if main else Align.LEFT, 0 if pending_break else 7,
-                          8 if main else 5, 1.08, keep=True)
+            title = node.get_text()
+            if node["id"] == "appendix":
+                label, title = title.split(". ", 1)
+                p = paragraph(d, Align.RIGHT, after=6, keep=True)
+                p.paragraph_format.page_break_before = True
+                text(p, label.upper(), 12, True)
+                pending_break = False
+            previous = node.find_previous_sibling()
+            adjacent = previous and previous.name == "h2"
+            before = 0 if pending_break or adjacent or node["id"] == "appendix" else 52
+            p = paragraph(d, Align.CENTER if main else Align.LEFT, before,
+                          42 if main else 39, 1.08, indent=0 if main else 9, keep=True)
             p.style = "Heading 1" if main else "Heading 2"
             p.paragraph_format.page_break_before = pending_break
             pending_break = False
-            title = node.get_text()
-            if node["id"] == "appendix":
-                title = title.replace("А. ", "А\n")
-            elif main:
+            if main:
                 title = title.upper()
             bookmark += 1
             p._p.append(xml("bookmarkStart", id=bookmark, name=node["id"]))
@@ -195,15 +239,21 @@ def render(key, tmp, count=0, pages=None):
             shape = p.add_run().add_picture(str(png), width=Mm(171))
             shape._inline.docPr.set("descr", node.img["alt"])
         elif node.name == "p":
-            caption = node.get_text().startswith(("Таблица ", "Рисунок "))
+            if node.get_text().startswith("Рисунок "):
+                number, explanation = node.get_text().split(" — ", 1)
+                text(paragraph(d, Align.LEFT, 2, 2, 1.08, keep=True), explanation, 11)
+                text(paragraph(d, Align.CENTER, 0, 5, 1.08), number.replace("Рисунок ", "Рис. "), 11)
+                continue
+            caption = node.get_text().startswith("Таблица ")
             p = paragraph(d, Align.LEFT if caption else Align.JUSTIFY, 3 if caption else 0, 5,
                           1.08 if caption else 1.1, 0 if caption else 9,
-                          keep=node.get_text().startswith("Таблица "))
+                          keep=caption)
             for span in node.children:
                 text(p, span.get_text(), 11 if caption else 12, span.name == "strong",
                      href=span.get("href") if span.name == "a" else None)
         else:
             raise ValueError(node)
+    registration(d)
     d.save(PRINT / f"{key}.docx")
     return headings
 
@@ -255,12 +305,20 @@ def main():
                     raise ValueError(f"{key} на титуле указан неверный объём")
                 if i >= 2 and (not re.match(rf"^{i}\b", s) or len(s)<80 or "\ufffd" in s):
                     raise ValueError(f"{key} проверить лист {i}: {s[:65]}")
-            if key != "tz":
-                toc_page = reader.pages[2]
-                printed = [int(x) for x in re.findall(r"\.{3,}\s*(\d+)", toc_page.extract_text())]
-                expected = [n for section, n in numbers.items() if section != "abstract"]
-                if printed != expected or len(toc_page.get("/Annots", [])) < len(expected):
-                    raise ValueError(f"{key} проверить оглавление: {printed} и {expected}")
+                if i >= 2 and key != "tz" and code(key) not in s:
+                    raise ValueError(f"{key} нет обозначения на листе {i}")
+            abstract = reader.pages[2].extract_text()
+            if (numbers.get("abstract") != 2 or "АННОТАЦИЯ" not in abstract or
+                    VERSION not in abstract or "СОДЕРЖАНИЕ" in abstract):
+                raise ValueError(f"{key} аннотация с номером издания должна занимать лист 2")
+            toc_page = reader.pages[3]
+            printed = [int(x) for x in re.findall(r"\.{3,}\s*(\d+)", toc_page.extract_text())]
+            expected = [n for section, n in numbers.items() if section != "abstract"]
+            if (expected[0] != 4 or printed != expected or
+                    len(toc_page.get("/Annots", [])) < len(expected)):
+                raise ValueError(f"{key} проверить оглавление: {printed} и {expected}")
+            if "Лист регистрации изменений" not in reader.pages[-1].extract_text():
+                raise ValueError(f"{key} проверить лист регистрации изменений")
             print(f"{key}: {count} листов + ЛУ, проверено разделов — {len(numbers)}")
 
 

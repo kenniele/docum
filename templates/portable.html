@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Функциональные флаги · Docs as Code</title>
+<style>{{ style|safe }}
+{{ css|safe }}</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<a href="#lab" class="brand"><svg width="32" height="20" viewBox="0 0 32 20" fill="#002fa7" aria-hidden="true"><rect width="32" height="20" rx="10"/><circle cx="22" cy="10" r="6.5" fill="#fff"/></svg> Функциональные флаги</a>
+<nav aria-label="Разделы">
+<a href="#lab">Практикум</a><a href="#matrix">Матрица</a><a href="#op-sequence">Схема</a><a href="#docs">Документы</a><a href="#source">Исходники</a><a href="#guide">Как показать</a>
+</nav>
+</div>
+</header>
+<noscript>В браузере отключён JavaScript. Для демонстрации откройте SHOW.pdf или прокрутите страницу до документов.</noscript>
+<main>
+<section id="lab">
+<div class="intro">
+<div>
+<p class="overline"><a href="#tz-R02">Техническое задание / R02</a> &nbsp; · &nbsp; Docs as Code</p>
+<h1>Срок действия снимка</h1>
+<p>Какую форму заказа увидит покупатель, если связь с сервисом флагов пропадёт?</p>
+</div>
+<div class="figure"><output id="seconds">60</output> с</div>
+</div>
+<div class="workshop">
+<div class="edit">
+<div class="titlebar"><h2>Требование R02</h2><a href="#tz-R02">Открыть в ТЗ</a></div>
+<label for="row">docs/espd/tz.md &nbsp; · &nbsp; строка {{ line }} &nbsp; · &nbsp; копия в памяти</label>
+<textarea spellcheck="false" id="row" rows="5">{{ row }}</textarea>
+<div class="actions">
+<button class="primary" id="check">Проверить</button>
+<button id="breakRule">Подставить 90 с</button>
+<button id="reset">Вернуть 60 с</button>
+</div>
+<div class="feedback" aria-live="polite">
+<strong id="status">Исходная редакция</strong>
+<span id="reason">Измените оба числа в строке или подставьте 90 с одной кнопкой.</span>
+</div>
+</div>
+<div class="run">
+<div class="titlebar"><h2>Пример на Go</h2><button class="primary" id="run">Запустить Go</button></div>
+<p id="execution" role="status">Эталон из руководства · программа ещё не запускалась</p>
+<pre id="result">{{ reference }}</pre>
+<p class="explain">В 60 с действует резерв. В 61 с флаг выключен в новом снимке. Значение одинаковое, источник изменился.</p>
+<div class="more"><a href="#rp-call">Код в руководстве</a> &nbsp; · &nbsp; <a href="#demo">Повтор в 50 с</a></div>
+</div>
+</div>
+<div class="evidence">
+<div><h2>Сверка с документами</h2>
+<p id="comparison">Порог отсчитывается от последнего успешного подтверждения.</p></div>
+<div class="links">
+<a href="#pz-algorithm">Пояснительная записка <b>3.3</b></a>
+<a href="#op-cache">Описание программы <b>3.5</b></a>
+<a href="#rp-features">Руководство <b>2</b></a>
+<a href="#tz-T04">Сценарий <b>T04</b></a>
+</div>
+</div>
+<div class="view">
+<h2>Предпросмотр строки Markdown</h2>
+<div class="scroll"><table><thead><tr><th>Код</th><th>Условие</th><th>Требуемая реакция SDK</th></tr></thead>
+<tbody><tr id="preview"></tr></tbody></table></div>
+<p id="diff"></p>
+</div>
+</section>
+<section id="docs">
+<p class="overline">Единая система программной документации</p>
+<h1>Документы</h1>
+<p>Сайт и печатные экземпляры собраны из одной редакции Markdown. У каждого PDF есть отдельный лист утверждения.</p>
+{% for key, item in docs.items() %}
+<div class="doclink">
+<a href="#{{ key }}">{{ item.name }}</a><span>ГОСТ {{ item.standard }}<br>{{ item.code }}</span>
+<span>{{ item.sheets }} л. + ЛУ</span><button data-pdf="{{ key }}">Открыть PDF</button>
+</div>
+{% endfor %}
+<p><a href="#home">Обзор сайта</a> &nbsp; · &nbsp; <a href="#glossary">Словарь</a> &nbsp; · &nbsp; <a href="#demo">Отказ и восстановление</a></p>
+<p>Поиск внутри открытого документа — Ctrl + F. Внешние библиографические ссылки требуют подключения к сети.</p>
+</section>
+<section id="source">
+<h1>Исходники</h1>
+<label for="file">Файл из редакции {{ version }}</label>
+<select id="file">{% for path in sources %}<option>{{ path }}</option>{% endfor %}</select>
+<p id="context"></p>
+<pre id="listing"></pre>
+</section>
+<section id="guide">
+<h1>Как показать проект</h1>
+<ol>
+<li>В <a href="#matrix">матрице</a> выберите R02. При возрасте снимка меньше 60 с клиент ещё доверяет данным. Откройте <a href="#op-sequence">схему обмена</a>.</li>
+<li>В <a href="#lab">практикуме</a> нажмите «Запустить Go». Программа из руководства выполняется здесь в WebAssembly. Сравните результаты в 59, 60 и 61 с.</li>
+<li>Нажмите «Подставить 90 с», затем «Проверить». Покажите, почему вывод расходится с новым текстом. Нажмите «Вернуть 60 с» и повторите проверку.</li>
+<li>В <a href="#source">исходниках</a> выберите docs/espd/rp.md. Найдите <code>{{ '{{main}}' }}</code> и <code>{{ '{{output}}' }}</code>. Сопоставьте с <a href="#rp-call">руководством</a> и его <a href="#docs">PDF</a>.</li>
+</ol>
+<h2>Что именно проверяется</h2>
+<p>В браузере редактируется одна строка Markdown в памяти. Проверка сверяет два порога R02 с текстами комплекта, T04 и выводом примера. До запуска используется эталон. Печатные документы и исходники остаются неизменными. Обновление страницы отменяет правку.</p>
+<p>На компьютере автора Git хранит версии. Проверка изменений и полный набор тестов запускаются при сборке. Команда make release выпускает сайт, DOCX, PDF и этот автономный файл. Конфигурацию CI можно открыть в исходниках.</p>
+<h2>Если компьютер ограничивает запуск</h2>
+<p>С отключённым WebAssembly можно сверить документы с эталоном. Если отключён JavaScript, откройте SHOW.pdf. Первые две страницы показывают опыт, затем идут четыре документа.</p>
+</section>
+{% for key, html in pages.items() %}
+<section id="{{ key }}" class="reading">
+<div class="titlebar"><a href="#docs">Все документы</a>
+{% if key in docs %}<span>ГОСТ {{ docs[key].standard }}</span><button data-pdf="{{ key }}">Открыть PDF</button>{% endif %}</div>
+<article class="md-typeset">{{ html|safe }}</article>
+</section>
+{% endfor %}
+</main>
+<footer><span>ТРПО23-2 &nbsp; · &nbsp; Версия {{ version }}</span><a href="#lab">К проверке R02</a></footer>
+<script id="data" type="application/json">{{ dict(sources=sources, reference=reference, snapshots=snapshots)|tojson }}</script>
+{% for key, pdf in pdfs.items() %}<script id="pdf-{{ key }}" type="application/octet-stream">{{ pdf }}</script>{% endfor %}
+<script id="wasm" type="application/octet-stream">{{ wasm }}</script>
+<script type="text/plain" id="go-license">{{ license|safe }}</script>
+<script>{{ runtime|safe }}</script>
+<script>{{ js|safe }}</script>
+<script>{{ interaction|safe }}</script>
+</body>
+</html>

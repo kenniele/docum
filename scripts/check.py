@@ -21,6 +21,31 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def check_expiry(docs, demo):
+    tz = docs["tz"]
+
+    def row(key):
+        return tz.find(id=key).find_parent("tr").find_all("td")[-1].get_text(" ", strip=True)
+
+    times = {int(t): value for t, value in re.findall(r"^(\d+) с +([^\s]+)$", demo, re.M)}
+    require(times.get(59) == "true/snapshot/7" and times.get(60) == "false/default/0"
+            and times.get(61) == "false/snapshot/8", "R02: неверный переход в демонстрации")
+    require("строго меньше 60 с" in row("R02") and "от 60 с" in row("R02"),
+            "R02: снимок пригоден строго до 60 с, с 60 с действует резерв")
+    for t in (59, 60):
+        require(f"В {t} с получено {times[t]}" in row("T04"), f"T04: расхождение с демо в {t} с")
+    require("В 60 с действует версия 7" in row("T06") and "В 110 с действует резерв" in row("T06")
+            and f"В 111 с получено {times[61]}" in row("T06"), "T06: повтор в 50 с сдвигает срок до 110 с")
+    for key, section in (("pz", "algorithm"), ("op", "cache"), ("rp", "features")):
+        body = docs[key].find(id=section).find_next_siblings()
+        paragraphs = []
+        for node in body:
+            if node.name in ("h2", "h3"):
+                break
+            paragraphs.append(node.get_text(" ", strip=True))
+        require("строго меньше 60 с" in " ".join(paragraphs), f"R02: проверить порог в {key}#{section}")
+
+
 def verify(site, redacted):
     site = site.resolve()
     pages = {f: BeautifulSoup(f.read_text(), "html.parser") for f in site.rglob("*.html")}
@@ -55,20 +80,26 @@ def verify(site, redacted):
     docs = {k: pages[site / "espd" / k / "index.html"].article for k in DOCS}
     for k, expected in zip(DOCS, [8, 5, 7, 5]):
         el = docs[k]
-        sections = [int(h.text.split()[0]) for h in el.select("h2") if h.text[0].isdigit()]
-        require(sections == list(range(1,expected+1)), (k, sections))
+        sections = [h.text.split()[0] for h in el.select("h2") if h.text[0].isdigit()]
+        require(sections == [f"{i}." for i in range(1, expected+1)], (k, sections))
+        captions = [p for p in el.select("p") if p.text.startswith("Таблица ")]
+        require(len(captions) == len(el.select("table")) and
+                all(p.text.startswith(f"Таблица {i} — ") for i, p in enumerate(captions, 1)),
+                f"Нумерация таблиц в {k}")
         require(el.select_one(".toc a") and code(k) in el.p.text and VERSION in el.p.text, k)
         if not redacted:
             require(all(AUTHORS[i] in el.p.text for i in DOCS[k][2]), k)
         for word in ("checkout.new_flow","test","prod","false","true","default","snapshot","60 с","5 с","1 с","7 с"):
             require(word in el.text, f"{word} отсутствует в {k}")
     tz = docs["tz"]
-    for k in ("op", "rp"):
-        require(docs[k].select_one("#abstract"), k)
-        for status in ("400","401","403","409","503"):
-            require(status in docs[k].text, (k,status))
+    for k, article in docs.items():
+        abstract = article.select_one("h2#abstract + p")
+        require(abstract and f"Издание {VERSION}." in abstract.text, f"Номер издания в {k}")
+    for k in ("tz", "op", "rp"):
+        for status in ("400", "401", "403", "409", "503"):
+            require(status in docs[k].text, (k, status))
     require(len(docs["op"].select("img")) == 3, "Схемы")
-    require(tz.select_one("#appendix") and all(tz.find("h3",string=re.compile(rf"^4\.{n} ")) for n in range(1,9)),
+    require(tz.select_one("#appendix") and all(tz.find("h3",string=re.compile(rf"^4\.{n}\. ")) for n in range(1,9)),
             "Подразделы ТЗ")
     rows = pages[site/"traceability/index.html"].select("article tbody tr")
     require(len(rows) == len(COVERAGE), "Число требований")
@@ -89,6 +120,10 @@ def verify(site, redacted):
     base = ROOT / "examples"
     demo = subprocess.check_output(["go","run","./cmd/demo"], cwd=base)
     require(demo == (base/"testdata/demo.txt").read_bytes(), "Вывод демо отличается от эталона")
+    check_expiry(docs, demo.decode())
+    for key in ("tz", "op", "rp"):
+        samples = [p.get_text().strip() for p in docs[key].select("code.language-json")]
+        require((base/"testdata/v7.json").read_text().strip() in samples, f"Снимок версии 7 в {key}")
     for article in [docs["rp"], pages[site/"demo/index.html"].article]:
         samples = [p.get_text().rstrip("\n")+"\n" for p in article.select("pre code")]
         require(demo.decode() in samples, "Неверная расшифровка демонстрации")
