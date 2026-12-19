@@ -10,9 +10,9 @@
 <body>
 <header>
 <div class="bar">
-<a href="#lab" class="brand"><svg width="32" height="20" viewBox="0 0 32 20" fill="#002fa7" aria-hidden="true"><rect width="32" height="20" rx="10"/><circle cx="22" cy="10" r="6.5" fill="#fff"/></svg> Функциональные флаги</a>
+<a href="#docs" class="brand"><svg width="32" height="20" viewBox="0 0 32 20" fill="#002fa7" aria-hidden="true"><rect width="32" height="20" rx="10"/><circle cx="22" cy="10" r="6.5" fill="#fff"/></svg> Функциональные флаги</a>
 <nav aria-label="Разделы">
-<a href="#lab">Практикум</a><a href="#matrix">Матрица</a><a href="#op-sequence">Схема</a><a href="#docs">Документы</a><a href="#source">Исходники</a><a href="#guide">Как показать</a>
+<a href="#docs">Документы</a><a href="#matrix">Матрица</a><a href="#op-sequence">Схема</a><a href="#lab">Практикум</a><a href="#source">Исходники</a><a href="#guide">Как показать</a>
 </nav>
 </div>
 </header>
@@ -70,14 +70,15 @@
 <section id="docs">
 <p class="overline">Единая система программной документации</p>
 <h1>Документы</h1>
-<p>Сайт и печатные экземпляры собраны из одной редакции Markdown. У каждого PDF есть отдельный лист утверждения.</p>
+<p>Система динамического управления функциональностью микросервисов</p>
+<p>Сайт и печатные экземпляры собраны из одной редакции Markdown. Каждый документ содержит перечни терминов и сокращений.</p>
 {% for key, item in docs.items() %}
 <div class="doclink">
 <a href="#{{ key }}">{{ item.name }}</a><span>ГОСТ {{ item.standard }}<br>{{ item.code }}</span>
 <span>{{ item.sheets }} л. + ЛУ</span><button data-pdf="{{ key }}">Открыть PDF</button>
 </div>
 {% endfor %}
-<p><a href="#home">Обзор сайта</a> &nbsp; · &nbsp; <a href="#glossary">Словарь</a> &nbsp; · &nbsp; <a href="#demo">Отказ и восстановление</a></p>
+<p><a href="#home">Обзор сайта</a> &nbsp; · &nbsp; <a href="#glossary">Словарь</a> &nbsp; · &nbsp; <a href="https://kenniele.github.io/docum/" target="_blank" rel="noopener noreferrer">Сайт на GitHub Pages</a> &nbsp; · &nbsp; <a href="#demo">Отказ и восстановление</a></p>
 <p>Поиск внутри открытого документа — Ctrl + F. Внешние библиографические ссылки требуют подключения к сети.</p>
 </section>
 <section id="source">
@@ -90,6 +91,7 @@
 <section id="guide">
 <h1>Как показать проект</h1>
 <ol>
+<li>В разделе <a href="#docs">«Документы»</a> покажите обозначения и стандарты четырёх документов. Откройте <a href="#tz-docs">раздел 5 ТЗ</a> и сопоставьте состав комплекта с таблицей 3.</li>
 <li>В <a href="#matrix">матрице</a> выберите R02. При возрасте снимка меньше 60 с клиент ещё доверяет данным. Откройте <a href="#op-sequence">схему обмена</a>.</li>
 <li>В <a href="#lab">практикуме</a> нажмите «Запустить Go». Программа из руководства выполняется здесь в WebAssembly. Сравните результаты в 59, 60 и 61 с.</li>
 <li>Нажмите «Подставить 90 с», затем «Проверить». Покажите, почему вывод расходится с новым текстом. Нажмите «Вернуть 60 с» и повторите проверку.</li>

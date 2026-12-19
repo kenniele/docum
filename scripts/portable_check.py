@@ -44,6 +44,9 @@ def check(folder, printed=None):
                     const ids = [...document.querySelectorAll('[id]')].map(e=>e.id);
                     return ids.length === new Set(ids).size;
                 }"""), "Повтор якоря в автономном файле")
+        require(page.is_visible("#docs") and page.locator("#docs [data-pdf]").count() == 4,
+                "Стартовая страница должна показывать четыре документа")
+        page.click("nav a[href='#lab']")
         page.click("#run")
         page.wait_for_function("() => !document.getElementById('run').disabled")
         require("Результат запуска" in page.inner_text("#execution"), "Go не запущен")

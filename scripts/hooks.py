@@ -27,7 +27,7 @@ def on_page_markdown(markdown, page, config, files):
         if key == "tz":
             body = body.replace(f"Учебное обозначение документа — {c.code(key)}.", "")
             body = re.sub(r"^(\*\*)([FIS]\d\d)\.", r'<span id="\2"></span>\1\2.', body, flags=re.M)
-            body = re.sub(r"^\| ([RT]\d\d)", r'| <span id="\1"></span>\1', body, flags=re.M)
+            body = re.sub(r"^\| ([RT]\d\d)(?= )", r'| <span id="\1"></span>\1', body, flags=re.M)
         markdown = (f"# {title}\n\n{c.code(key)} · Версия {c.VERSION} · {authors}\n\n"
                     f"**Содержание**\n\n[TOC]\n\n{body}")
     markdown = c.expand(markdown)

@@ -11,7 +11,7 @@ from common import AUTHORS, DOCS, ROOT, SITE, VERSION, code, public
 COVERAGE = {
     "F01": "01", "F02": "02", "F03": "07", "F04": "03", "F05": "07",
     "R01": "03", "R02": "04 06", "R03": "05", "R04": "06 07",
-    "I01": "01", "I02": "08", "S01": "09",
+    "I01": "01 02", "I02": "08", "S01": "09",
 }
 MODEL = {3, 4, 5, 6, 9}
 
@@ -46,6 +46,40 @@ def check_expiry(docs, demo):
         require("строго меньше 60 с" in " ".join(paragraphs), f"R02: проверить порог в {key}#{section}")
 
 
+def check_references(docs):
+    for key, article in docs.items():
+        sections = article.select("h2")
+        for header, (anchor, title) in zip(sections[-2:], (
+            ("terms", "Перечень терминов"), ("abbreviations", "Перечень сокращений"),
+        )):
+            require(header.get("id") == anchor and header.get_text(strip=True) == title,
+                    f"{key}: отсутствует {title}")
+            names = []
+            for entry in header.find_next_siblings():
+                if entry.name == "h2":
+                    break
+                label = entry.find("strong")
+                require(label and " — " in entry.get_text(), f"{key}: {entry.get_text()}")
+                names.append(label.get_text())
+            expected = sorted(set(names), key=lambda s: (s[0].isascii(), s.casefold().replace("ё", "е")))
+            require(names and names == expected, f"{key}: порядок или повторы в {title}")
+        body = " ".join(n.get_text() for n in article.find(id="terms").find_previous_siblings())
+        needed = set(re.findall(r"(?<!\w)(?:ГОСТ|ЕСПД|ТЗ|API|DOCX|FK|GET|HTML|HTTPS?|JSON|PDF|PK|PUT|SDK|SHA-256|SQL|UTC|UTF-8)\b", body))
+        require(needed.issubset(names), f"{key}: нет расшифровки {needed.difference(names)}")
+    rp = docs["rp"]
+    require(not rp.select('a[href*="../tz/"], a[href*="../op/"]')
+            and not re.search(r"\b(ТЗ|R02|F05)\b", rp.text), "Руководство зависит от другого документа")
+    tz = docs["tz"]
+    table = tz.find(id="docs").find_next("table")
+    for key, (title, _, _) in DOCS.items():
+        require(any(title in row.text and code(key) in row.text for row in table.select("tr")),
+                f"ТЗ, раздел 5: {title} и обозначение")
+    for case, words in {"T01": ("Go", "HTTPS", "PUT", "GET", "JSON", "UTF-8"),
+                        "T02": ("PostgreSQL", "аудит")}.items():
+        row = tz.find(id=case).find_parent("tr").text
+        require(all(word in row for word in words), f"{case}: неполная проверка I01")
+
+
 def verify(site, redacted):
     site = site.resolve()
     pages = {f: BeautifulSoup(f.read_text(), "html.parser") for f in site.rglob("*.html")}
@@ -78,6 +112,7 @@ def verify(site, redacted):
                 require(not re.search(r"Ермилин|Поздоровкин|Волков|Боков|[\w.+-]+@[\w-]+\.\w+", s, re.I),
                         f"Персональные данные в {f}")
     docs = {k: pages[site / "espd" / k / "index.html"].article for k in DOCS}
+    check_references(docs)
     for k, expected in zip(DOCS, [8, 5, 7, 5]):
         el = docs[k]
         sections = [h.text.split()[0] for h in el.select("h2") if h.text[0].isdigit()]

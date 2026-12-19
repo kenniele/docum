@@ -18,7 +18,7 @@ from pypdf import PdfReader
 from common import AUTHORS, DOCS, PRINT, ROOT, VERSION, code, expand, require_office
 
 WIDTHS = {
-    "tz": [[46,126], [15,55,102], [51,35,86], [34,90,48], [25,74,73]],
+    "tz": [[46,126], [15,55,102], [38,56,29,49], [34,90,48], [25,74,73]],
     "op": [[38,40,94], [19,44,109]],
     "rp": [[34,34,104], [45,62,65], [46,53,73]],
     "pz": [[30,48,44,50], [72,46,54]],
@@ -222,7 +222,7 @@ def render(key, tmp, count=0, pages=None):
             text(p, title, 14 if main else 13, True)
             p._p.append(xml("bookmarkEnd", id=bookmark))
         elif node.name == "table":
-            table(d, node, WIDTHS[key][table_no], key == "tz" and table_no >= 3)
+            table(d, node, WIDTHS[key][table_no], key == "tz" and table_no >= 2)
             table_no += 1
         elif node.name == "pre":
             listing = node.get_text().expandtabs(4).rstrip()

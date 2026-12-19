@@ -9,7 +9,7 @@
   let compiled;
 
   function route() {
-    const target = byId(location.hash.slice(1)) || byId('lab');
+    const target = byId(location.hash.slice(1)) || byId('docs');
     const page = target.closest('main > section') || byId('lab');
     document.querySelectorAll('main > section').forEach(section => section.hidden = section !== page);
     document.querySelectorAll('nav a').forEach(a => {
